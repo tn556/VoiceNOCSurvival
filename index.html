@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceNOC Survival — Interactive Troubleshooting Companion</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-alt: #182234;
+      --border: #25334a;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.55rem;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .repo-links a {
+      display: inline-block;
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-left: 6px;
+    }
+    .repo-links a:hover { border-color: var(--accent); color: var(--accent); }
+    .status-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+    .status-banner code {
+      background: #0d131f;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 780px) {
+      .preset-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    .chat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 440px;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1e3a8a;
+      border: 1px solid #2563eb;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+    }
+    .msg strong { color: #fff; }
+    .msg code {
+      background: #0b0f17;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .input-row input {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .input-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .empty-hint {
+      color: var(--muted);
+      text-align: center;
+      margin: auto;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🎧 VoiceNOC Survival: The Incident Gamebook</h1>
+        <p class="subtitle">個人非商業 Core Voice / SIP / SBC 排障知識分享與模擬練功工具（Static Web Edition）。</p>
+      </div>
+      <div class="repo-links">
+        <a href="https://github.com/tn556/VoiceNOCSurvival" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <div class="status-banner" id="statusBanner"></div>
+
+    <div class="preset-row">
+      <button class="primary" onclick="triggerPreset('/game 開始場景：凌晨單通 (One-Way Audio)', 'GAME_ONE_WAY')">🎮 練功：凌晨單通 (One-Way Audio)</button>
+      <button onclick="triggerPreset('/game 開始場景：IVR DTMF 按鍵失效', 'GAME_DTMF')">🎮 練功：IVR 按鍵無反應 (DTMF)</button>
+      <button onclick="triggerPreset('/cheat SIP 503 / Q.850 Cause 34', 'CHEAT_503')">🚨 急用：SIP 503 / Q.850 Cause 34</button>
+      <button onclick="resetSession()">🔄 重置進度</button>
+    </div>
+
+    <div class="chat-label">NOC Console</div>
+    <div class="chat-box" id="chatBox">
+      <div class="empty-hint">點擊上方情境按鈕開始排障練功，或喺下方輸入框輸入選項編號（例如 1 或 3）及指令（如 /cheat、503）。</div>
+    </div>
+
+    <div class="input-row">
+      <input
+        type="text"
+        id="msgInput"
+        placeholder="輸入你嘅排查步驟、指令（如 /game、/cheat）或錯誤碼（如 SIP 503）..."
+        onkeydown="if(event.key==='Enter') sendInput()"
+      />
+      <button class="primary" onclick="sendInput()">發送 / Send</button>
+    </div>
+  </div>
+
+  <script>
+    const DEMO_RESPONSES = {
+      GAME_ONE_WAY:
+        "【🎮 Game Mode】\n\n" +
+        "凌晨 02:17，NOC 監控台響起零星投訴：某企業 SIP Trunk 客戶反映撥出電話接通後，**對方聽到佢講嘢，但佢完全聽唔到對方聲音（One-Way Audio）**。\n\n" +
+        "你睇過核心網管（NMS），Trunk 狀態顯示 `In-Service`，暫時冇重大硬件告警。\n\n" +
+        "喺未打電話去搵上游 Carrier 理論之前，你第一步會點查？\n" +
+        "1. **確認影響範圍（Scope）：** 問清楚係單一分機、成條 SIP Trunk，定係所有出局方向都中招？\n" +
+        "2. **直接重啟 SBC 媒體板卡：** 先清一次 Session 睇下會唔會恢復。\n" +
+        "3. **抽樣查 SIP Signaling 同 SDP：** 睇下 `200 OK` 入面嘅 RTP IP/Port 同雙向封包統計。",
+      GAME_DTMF:
+        "【🎮 Game Mode】\n\n" +
+        "早上 10:05，客服熱線（IVR）收到大量反映：客戶打入嚟聽到歡迎語音，但**按極數字鍵（DTMF）都冇反應**，系統一直重複「請輸入分機號碼」。\n\n" +
+        "昨晚凌晨做過一次 SBC 編碼（Codec）微調。\n\n" +
+        "你會優先檢查邊一項？\n" +
+        "1. **檢查 DTMF 傳送方式協商：** 對比 SBC 同 IVR 兩端嘅 `RFC 2833 (telephone-event)` Payload Type 同 SIP INFO 設定。\n" +
+        "2. **叫客戶轉用手機再打一次：** 排除係個別電話機按鍵壞咗。\n" +
+        "3. **直接將成條 IVR Trunk 切換去備用路由：** 唔做測試直接切走流量。",
+      CHEAT_503:
+        "【🚨 Emergency Cheat Sheet】\n\n" +
+        "## What It Usually Means\n" +
+        "**SIP 503 (Service Unavailable)** 映射 **Q.850 Cause 34 (No circuit/channel available)**，通常代表下游 Trunk 通道爆滿、路由暫時不可用、維護中，或上游 Carrier 拒絕接收新呼叫。\n\n" +
+        "## Immediate Triage & Check Steps\n" +
+        "1. **確認 Scope：** 判斷係單一目的地（如特定 IDD 字頭）、單一 Trunk Group，定係全網性爆發。\n" +
+        "2. **檢查 Trunk / Route 實時狀態：** 喺軟交換機或 SBC 確認該 Trunk 係咪處於 `Blocked`、`Out-of-Service` 或滿載（100% Utilization）。\n" +
+        "3. **核對變更紀錄：** 確認過去 2 小時內有冇進行過路由調整、SBC 維護或 Carrier 割接。\n\n" +
+        "## What to Look For\n" +
+        "- SIP `503` 回應入面嘅 `Reason` Header（睇下有冇帶住具體 Q.850 Cause Code）同 `Retry-After` 數值。\n" +
+        "- 同一時間段內 CDR 嘅失敗率曲線係「突然斷崖式上升」定係「高峰期漸進式滿載」。"
+    };
+
+    let history = [];
+    let xp = 0;
+    let solved = 0;
+
+    function updateStatusBanner(mode) {
+      document.getElementById("statusBanner").innerHTML =
+        `📡 <strong>NOC Terminal Status</strong> &nbsp;|&nbsp; ` +
+        `<strong>Active Mode:</strong> <code>${mode}</code> &nbsp;|&nbsp; ` +
+        `<strong>NOC XP:</strong> <code>${xp} XP</code> &nbsp;|&nbsp; ` +
+        `<strong>Incidents Resolved:</strong> <code>${solved}</code>`;
+    }
+
+    function detectCurrentScenario() {
+      for (let i = history.length - 1; i >= 0; i--) {
+        const content = history[i].content || "";
+        if (content.includes("IVR 按鍵無反應") || content.includes("DTMF")) return "dtmf";
+        if (content.includes("One-Way Audio") || content.includes("凌晨 02:17")) return "oneWay";
+      }
+      return "oneWay";
+    }
+
+    function generateReply(userMsg, presetKey = "") {
+      if (presetKey && DEMO_RESPONSES[presetKey]) {
+        return DEMO_RESPONSES[presetKey];
+      }
+
+      const msgLower = userMsg.trim().toLowerCase();
+      if (["503", "cause 34", "/cheat", "急用"].some(k => msgLower.includes(k))) {
+        return DEMO_RESPONSES.CHEAT_503;
+      }
+
+      const activeSc = detectCurrentScenario();
+
+      if (["2", "重啟", "切走", "切換"].some(k => msgLower.includes(k))) {
+        return (
+          "【🎮 Game Mode】\n\n" +
+          "⚠️ **資深同事提醒：** 喺未確認影響範圍同未經過 Change Control 審批之前，直接重啟板卡或強行切走流量屬於高風險操作，可能會影響其他正常通話。\n\n" +
+          "先做 **無風險（Non-destructive）** 嘅檢查：你想先確認 Scope（選項 `1`），定係查信令／媒體協商（選項 `3`）？"
+        );
+      }
+
+      if (["1", "3", "scope", "範圍", "sdp", "rtp", "dtmf", "rfc2833", "rfc 2833", "sip info"].some(k => msgLower.includes(k))) {
+        if (activeSc === "dtmf") {
+          return (
+            "【🎮 Game Mode】\n\n" +
+            "方向準確！先核對 DTMF 協商與近期變更。\n\n" +
+            "排查後發現 SBC 與 IVR 之間嘅 `RFC 2833 (telephone-event)` Payload Type 唔一致，導致按鍵音未被正確解析。\n\n" +
+            "🎉 **成功定位 Root Cause！** [XP_AWARDED: 100]\n\n" +
+            "**Standard SOP Summary：**\n" +
+            "1. 確認受影響範圍集中於 IVR 按鍵辨識，並關聯昨晚 SBC Codec 微調。\n" +
+            "2. 核對 `RFC 2833` Payload Type、`SIP INFO` 或 `In-band` 協商狀態。\n" +
+            "3. 經 Change Control 修正兩端設定並進行端到端撥測。"
+          );
+        }
+
+        return (
+          "【🎮 Game Mode】\n\n" +
+          "判斷得好冷靜！**「Before blaming the carrier, confirm the scope.」**\n\n" +
+          "進一步排查後你發現：\n" +
+          "- 只有呢條新割接嘅 SIP Trunk 有單通，其他舊 Trunk 正常。\n" +
+          "- 抽樣 SIP `200 OK` 入面嘅 SDP 顯示，內網媒體閘道器將 **Private IP** 直接寫入咗 `c=IN IP4` 欄位，SBC 未做 NAT 媒體地址改寫，導致對方 RTP 封包送唔返入嚟。\n\n" +
+          "🎉 **恭喜你成功定位 Root Cause！** [XP_AWARDED: 100]\n\n" +
+          "**Standard SOP Summary：**\n" +
+          "1. 先確認影響範圍限定於單一 Trunk，避免誤觸全網路由。\n" +
+          "2. 透過 SIP/SDP 抓包核對 `c=` 連線地址與 RTP 雙向計數。\n" +
+          "3. 申請標準 Change Control 於 SBC 啟用對應 Trunk 嘅 NAT Media Handling 並進行撥測驗證。"
+        );
+      }
+
+      return (
+        "【🎮 Game Mode】\n\n" +
+        "收到！目前運行於 **純前端 Static 模擬模式**。\n" +
+        "你可以直接撳上方嘅**預設情境按鈕**開始練功，或者輸入選項編號（例如 `1` 或 `3`）推進當前排障劇情。"
+      );
+    }
+
+    function formatText(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chatBox");
+      if (history.length === 0) {
+        box.innerHTML = `<div class="empty-hint">點擊上方情境按鈕開始排障練功，或喺下方輸入框輸入選項編號（例如 1 或 3）及指令（如 /cheat、503）。</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      history.forEach(turn => {
+        const div = document.createElement("div");
+        div.className = `msg ${turn.role}`;
+        div.innerHTML = formatText(turn.content);
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleInteraction(userMsg, presetKey = "") {
+      if (!userMsg || !userMsg.trim()) return;
+      let reply = generateReply(userMsg, presetKey);
+      const mode = reply.includes("【🚨 Emergency Cheat Sheet】") ? "🚨 Emergency Cheat Sheet" : "🎮 Game Mode";
+
+      if (reply.includes("[XP_AWARDED: 100]")) {
+        xp += 100;
+        solved += 1;
+        reply = reply.replace("[XP_AWARDED: 100]", "🏆 **+100 NOC XP Awarded!**");
+      }
+
+      history.push({ role: "user", content: userMsg });
+      history.push({ role: "assistant", content: reply });
+      updateStatusBanner(mode);
+      renderChat();
+    }
+
+    function triggerPreset(msg, presetKey) {
+      handleInteraction(msg, presetKey);
+    }
+
+    function sendInput() {
+      const input = document.getElementById("msgInput");
+      const val = input.value;
+      if (!val.trim()) return;
+      input.value = "";
+      handleInteraction(val, "");
+    }
+
+    function resetSession() {
+      history = [];
+      xp = 0;
+      solved = 0;
+      updateStatusBanner("Standby");
+      renderChat();
+    }
+
+    updateStatusBanner("Standby");
+  </script>
+</body>
+</html>
