@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoiceNOC Survival — Interactive Troubleshooting Companion</title>
+  <title>VoiceNOC Survival — Core Voice & Legacy NOC Companion</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --panel-alt: #182234;
-      --border: #25334a;
+      --bg: #0a0e17;
+      --panel: #111827;
+      --panel-alt: #162033;
+      --border: #24324a;
       --text: #e6edf7;
-      --muted: #93a4bd;
+      --muted: #8fa1bd;
       --accent: #38bdf8;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
@@ -25,107 +25,149 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
     }
-    .container {
-      max-width: 980px;
+    .wrap {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 18px 16px 40px;
     }
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
       margin-bottom: 14px;
     }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 1.55rem;
-    }
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-    .repo-links a {
-      display: inline-block;
+    h1 { margin: 0; font-size: 1.45rem; }
+    .sub { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-btn, select {
+      background: var(--panel);
       color: var(--text);
-      text-decoration: none;
       border: 1px solid var(--border);
-      background: var(--panel);
-      padding: 6px 12px;
-      border-radius: 6px;
+      border-radius: 7px;
+      padding: 6px 11px;
       font-size: 0.84rem;
-      margin-left: 6px;
+      cursor: pointer;
+      text-decoration: none;
     }
-    .repo-links a:hover { border-color: var(--accent); color: var(--accent); }
-    .status-banner {
+    .pill-btn:hover, select:hover { border-color: var(--accent); color: var(--accent); }
+    .banner {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 16px;
+      border-radius: 9px;
+      padding: 11px 16px;
       margin-bottom: 14px;
-      font-size: 0.94rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
     }
-    .status-banner code {
-      background: #0d131f;
+    .banner code {
+      background: #0b111d;
+      color: var(--accent);
       padding: 2px 7px;
       border-radius: 4px;
-      color: var(--accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    .preset-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    .tabs {
+      display: flex;
+      gap: 8px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    @media (max-width: 780px) {
-      .preset-row { grid-template-columns: repeat(2, 1fr); }
-    }
-    button {
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 8px;
-      padding: 10px 12px;
-      cursor: pointer;
-      border: 1px solid var(--border);
+    .tab-btn {
       background: var(--panel);
-      color: var(--text);
-      transition: 0.15s;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    button:hover { border-color: var(--accent); }
-    button.primary {
+    .tab-btn.active {
+      color: #fff;
       background: var(--primary);
       border-color: var(--primary);
-      font-weight: 600;
     }
-    button.primary:hover { background: var(--primary-hover); }
-    .chat-box {
+    .grid {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .side-card, .main-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      height: 440px;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 14px;
     }
-    .chat-label {
+    .sec-title {
       font-size: 0.78rem;
-      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 6px;
+      color: var(--muted);
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+    .sc-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #0e1524;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .sc-btn:hover { border-color: var(--accent); }
+    .sc-btn.done { border-color: rgba(34, 197, 94, 0.5); }
+    .lvl {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 5px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      background: #0e1524;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--warn); color: var(--warn); }
+    .chat-box {
+      height: 410px;
+      overflow-y: auto;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
     .msg {
-      max-width: 85%;
-      padding: 12px 15px;
-      border-radius: 10px;
-      font-size: 0.94rem;
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.91rem;
       white-space: pre-wrap;
     }
     .msg.user {
@@ -138,249 +180,355 @@
       background: var(--panel-alt);
       border: 1px solid var(--border);
     }
-    .msg strong { color: #fff; }
+    .msg.warn { border-left: 4px solid var(--warn); }
+    .msg.ok { border-left: 4px solid var(--ok); }
+    .msg h2 {
+      font-size: 0.96rem;
+      margin: 10px 0 4px;
+      color: var(--accent);
+    }
     .msg code {
-      background: #0b0f17;
+      background: #090d16;
+      color: var(--accent);
       padding: 1px 5px;
       border-radius: 4px;
-      color: var(--accent);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.88em;
+      font-size: 0.86em;
     }
-    .input-row {
+    .quick-choices {
       display: flex;
-      gap: 10px;
-      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
-    .input-row input {
+    .choice-btn {
+      background: #132138;
+      color: var(--accent);
+      border: 1px solid #284570;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .choice-btn:hover { background: #1b3154; }
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .input-bar input {
       flex: 1;
-      background: var(--panel);
+      background: #0b101b;
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-    .input-row input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    .empty-hint {
-      color: var(--muted);
-      text-align: center;
-      margin: auto;
+      padding: 11px 13px;
       font-size: 0.92rem;
+    }
+    .input-bar input:focus { outline: none; border-color: var(--accent); }
+    .send-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .send-btn:hover { background: var(--primary-hover); }
+    .legacy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) { .legacy-grid { grid-template-columns: 1fr; } }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field select { width: 100%; padding: 8px; }
+    .legacy-out {
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+    }
+    .hidden { display: none; }
+    .glossary {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
       <div>
-        <h1>🎧 VoiceNOC Survival: The Incident Gamebook</h1>
-        <p class="subtitle">個人非商業 Core Voice / SIP / SBC 排障知識分享與模擬練功工具（Static Web Edition）。</p>
+        <h1>🎧 VoiceNOC Survival</h1>
+        <p class="sub" id="uiSub">Core Voice / SIP / SBC & Legacy PSTN/NGN Troubleshooting Companion</p>
       </div>
-      <div class="repo-links">
-        <a href="https://github.com/tn556/VoiceNOCSurvival" target="_blank" rel="noopener">GitHub Repo</a>
+      <div class="top-actions">
+        <select id="langSelect" onchange="changeLang(this.value)" aria-label="Language">
+          <option value="zh">繁體中文 / 廣東話</option>
+          <option value="en">English</option>
+        </select>
+        <button class="pill-btn" onclick="generateEscalation()">📋 Escalation Package</button>
+        <button class="pill-btn" onclick="resetAll()">🔄 Reset</button>
+        <a class="pill-btn" href="https://github.com/tn556/VoiceNOCSurvival" target="_blank" rel="noopener">GitHub</a>
       </div>
     </header>
 
-    <div class="status-banner" id="statusBanner"></div>
+    <div class="banner" id="statusBanner"></div>
 
-    <div class="preset-row">
-      <button class="primary" onclick="triggerPreset('/game 開始場景：凌晨單通 (One-Way Audio)', 'GAME_ONE_WAY')">🎮 練功：凌晨單通 (One-Way Audio)</button>
-      <button onclick="triggerPreset('/game 開始場景：IVR DTMF 按鍵失效', 'GAME_DTMF')">🎮 練功：IVR 按鍵無反應 (DTMF)</button>
-      <button onclick="triggerPreset('/cheat SIP 503 / Q.850 Cause 34', 'CHEAT_503')">🚨 急用：SIP 503 / Q.850 Cause 34</button>
-      <button onclick="resetSession()">🔄 重置進度</button>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabConsole" onclick="switchTab('console')">🎮 Console (Game & Cheat Sheet)</button>
+      <button class="tab-btn" id="tabLegacy" onclick="switchTab('legacy')">☎️ Legacy Escalation Logic (PSTN / NGN)</button>
     </div>
 
-    <div class="chat-label">NOC Console</div>
-    <div class="chat-box" id="chatBox">
-      <div class="empty-hint">點擊上方情境按鈕開始排障練功，或喺下方輸入框輸入選項編號（例如 1 或 3）及指令（如 /cheat、503）。</div>
+    <div id="viewConsole" class="grid">
+      <aside class="side-card">
+        <div class="sec-title">Preset Scenario Pool (L1–L3)</div>
+        <div id="scenarioList"></div>
+
+        <div class="sec-title" style="margin-top:14px;">Quick Cheat Sheet Lookup</div>
+        <div class="chip-wrap" id="cheatChips"></div>
+
+        <div class="sec-title" style="margin-top:10px;">Triage Order</div>
+        <div style="font-size:0.8rem; color:var(--muted);">
+          1. Scope & Impact<br>
+          2. NMS Alarms & Status<br>
+          3. SIP Signaling & Q.850<br>
+          4. Media (RTP / SDP / NAT)<br>
+          5. Recent Changes & Capacity
+        </div>
+      </aside>
+
+      <section class="main-card">
+        <div class="chat-box" id="chatBox"></div>
+        <div class="quick-choices" id="quickChoices"></div>
+        <div class="input-bar">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="輸入指令（/game、/cheat）、選項（1/2/3）或症狀（如 SIP 503、one-way audio、IDD）..."
+            onkeydown="if(event.key==='Enter') handleSend()"
+          />
+          <button class="send-btn" onclick="handleSend()">Send</button>
+        </div>
+        <div class="glossary">
+          <strong>Glossary:</strong>
+          <code>MDF</code> Main Distribution Frame &nbsp;|&nbsp;
+          <code>PW</code> Pseudo-wire &nbsp;|&nbsp;
+          <code>BERT</code> Bit Error Rate Test &nbsp;|&nbsp;
+          <code>SDP</code> Session Description Protocol &nbsp;|&nbsp;
+          <code>Q.850</code> ITU-T Cause Codes &nbsp;|&nbsp;
+          <code>RFC 2833</code> RTP DTMF
+        </div>
+      </section>
     </div>
 
-    <div class="input-row">
-      <input
-        type="text"
-        id="msgInput"
-        placeholder="輸入你嘅排查步驟、指令（如 /game、/cheat）或錯誤碼（如 SIP 503）..."
-        onkeydown="if(event.key==='Enter') sendInput()"
-      />
-      <button class="primary" onclick="sendInput()">發送 / Send</button>
+    <div id="viewLegacy" class="main-card hidden">
+      <div class="sec-title">Legacy Voice NOC Escalation Decision Aid (Supporting Logic Only)</div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+        Applies to legacy exchange / PSTN / NGN line, MDF, TOS, field, and service-order cases. Never replaces confirmed root cause or Change Control.
+      </p>
+      <div class="legacy-grid">
+        <div class="field">
+          <label>Fault Type</label>
+          <select id="lgFault">
+            <option value="NDT">NDT (No Dial Tone)</option>
+            <option value="NUT">NUT (Number Unobtainable)</option>
+            <option value="NSY">NSY</option>
+            <option value="CGBW">CGBW</option>
+            <option value="CGIC">CGIC</option>
+            <option value="CGO">CGO</option>
+            <option value="Jumper Disconnection">Jumper Disconnection</option>
+            <option value="Busy Tone">Busy Tone</option>
+            <option value="SIP 503">SIP 503 (Non-legacy test)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Service Type</label>
+          <select id="lgService">
+            <option value="DEL">DEL</option>
+            <option value="Hunting">Hunting</option>
+            <option value="CITNET">CITNET</option>
+            <option value="Eye">Eye</option>
+            <option value="IDAP">IDAP</option>
+            <option value="DDI">DDI</option>
+            <option value="EFax">EFax</option>
+            <option value="CVG">CVG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Line Type</label>
+          <select id="lgLine">
+            <option value="NGN">NGN</option>
+            <option value="PSTN">PSTN</option>
+            <option value="NCR">NCR</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Equipment Type</label>
+          <select id="lgEquip">
+            <option value="Huawei">Huawei</option>
+            <option value="ZTE">ZTE</option>
+            <option value="NEAX">NEAX</option>
+            <option value="FETEX">FETEX</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Line Data Check & Status</label>
+          <select id="lgLineData">
+            <option value="OK">OK (Normal)</option>
+            <option value="Not OK">Not OK (Abnormal)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>System Data Check & Status</label>
+          <select id="lgSysData">
+            <option value="OK">OK (Normal)</option>
+            <option value="Not OK">Not OK (Abnormal)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>TOS Issue</label>
+          <select id="lgTos">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>System Test</label>
+          <select id="lgSysTest">
+            <option value="OK">OK</option>
+            <option value="Not OK">Not OK</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>MDF Test / Remote Site / Order</label>
+          <select id="lgExtra">
+            <option value="mdf_not_done_local">MDF: Not done | Local site | No order</option>
+            <option value="field_case">MDF: Not done (Field suspect) | Local | No order</option>
+            <option value="order_exists">MDF: Not done | Local | Service Order: Yes</option>
+            <option value="remote_site">Remote site: Yes</option>
+          </select>
+        </div>
+      </div>
+      <button class="send-btn" style="padding:10px 18px; margin-bottom:12px;" onclick="evaluateLegacy()">Evaluate Legacy Escalation Rule</button>
+      <div class="legacy-out" id="legacyOut">Select parameters above and click "Evaluate Legacy Escalation Rule".</div>
     </div>
   </div>
 
   <script>
-    const DEMO_RESPONSES = {
-      GAME_ONE_WAY:
-        "【🎮 Game Mode】\n\n" +
-        "凌晨 02:17，NOC 監控台響起零星投訴：某企業 SIP Trunk 客戶反映撥出電話接通後，**對方聽到佢講嘢，但佢完全聽唔到對方聲音（One-Way Audio）**。\n\n" +
-        "你睇過核心網管（NMS），Trunk 狀態顯示 `In-Service`，暫時冇重大硬件告警。\n\n" +
-        "喺未打電話去搵上游 Carrier 理論之前，你第一步會點查？\n" +
-        "1. **確認影響範圍（Scope）：** 問清楚係單一分機、成條 SIP Trunk，定係所有出局方向都中招？\n" +
-        "2. **直接重啟 SBC 媒體板卡：** 先清一次 Session 睇下會唔會恢復。\n" +
-        "3. **抽樣查 SIP Signaling 同 SDP：** 睇下 `200 OK` 入面嘅 RTP IP/Port 同雙向封包統計。",
-      GAME_DTMF:
-        "【🎮 Game Mode】\n\n" +
-        "早上 10:05，客服熱線（IVR）收到大量反映：客戶打入嚟聽到歡迎語音，但**按極數字鍵（DTMF）都冇反應**，系統一直重複「請輸入分機號碼」。\n\n" +
-        "昨晚凌晨做過一次 SBC 編碼（Codec）微調。\n\n" +
-        "你會優先檢查邊一項？\n" +
-        "1. **檢查 DTMF 傳送方式協商：** 對比 SBC 同 IVR 兩端嘅 `RFC 2833 (telephone-event)` Payload Type 同 SIP INFO 設定。\n" +
-        "2. **叫客戶轉用手機再打一次：** 排除係個別電話機按鍵壞咗。\n" +
-        "3. **直接將成條 IVR Trunk 切換去備用路由：** 唔做測試直接切走流量。",
-      CHEAT_503:
-        "【🚨 Emergency Cheat Sheet】\n\n" +
-        "## What It Usually Means\n" +
-        "**SIP 503 (Service Unavailable)** 映射 **Q.850 Cause 34 (No circuit/channel available)**，通常代表下游 Trunk 通道爆滿、路由暫時不可用、維護中，或上游 Carrier 拒絕接收新呼叫。\n\n" +
-        "## Immediate Triage & Check Steps\n" +
-        "1. **確認 Scope：** 判斷係單一目的地（如特定 IDD 字頭）、單一 Trunk Group，定係全網性爆發。\n" +
-        "2. **檢查 Trunk / Route 實時狀態：** 喺軟交換機或 SBC 確認該 Trunk 係咪處於 `Blocked`、`Out-of-Service` 或滿載（100% Utilization）。\n" +
-        "3. **核對變更紀錄：** 確認過去 2 小時內有冇進行過路由調整、SBC 維護或 Carrier 割接。\n\n" +
-        "## What to Look For\n" +
-        "- SIP `503` 回應入面嘅 `Reason` Header（睇下有冇帶住具體 Q.850 Cause Code）同 `Retry-After` 數值。\n" +
-        "- 同一時間段內 CDR 嘅失敗率曲線係「突然斷崖式上升」定係「高峰期漸進式滿載」。"
-    };
-
-    let history = [];
+    let lang = "zh";
     let xp = 0;
-    let solved = 0;
+    let solvedIds = new Set();
+    let currentScenario = null;
+    let currentStep = 0;
+    let activeMode = "🎮 Game Mode";
+    let messages = [];
 
-    function updateStatusBanner(mode) {
-      document.getElementById("statusBanner").innerHTML =
-        `📡 <strong>NOC Terminal Status</strong> &nbsp;|&nbsp; ` +
-        `<strong>Active Mode:</strong> <code>${mode}</code> &nbsp;|&nbsp; ` +
-        `<strong>NOC XP:</strong> <code>${xp} XP</code> &nbsp;|&nbsp; ` +
-        `<strong>Incidents Resolved:</strong> <code>${solved}</code>`;
-    }
-
-    function detectCurrentScenario() {
-      for (let i = history.length - 1; i >= 0; i--) {
-        const content = history[i].content || "";
-        if (content.includes("IVR 按鍵無反應") || content.includes("DTMF")) return "dtmf";
-        if (content.includes("One-Way Audio") || content.includes("凌晨 02:17")) return "oneWay";
+    const SCENARIOS = [
+      {
+        id: "sc1",
+        level: "L1",
+        titleZh: "凌晨單通 (One-Way Audio)",
+        titleEn: "One-Way Audio After Night Maintenance",
+        promptZh: "【🎮 Game Mode】\n凌晨 02:17，某企業 SIP Trunk 客戶反映撥出電話接通後，**對方聽到佢講嘢，但佢完全聽唔到對方聲音（One-Way Audio）**。NMS 顯示 Trunk `In-Service`。\n\n你第一步會點查？\n1. 確認影響範圍（Scope）同近期變更紀錄\n2. 立即重啟 SBC 媒體板卡\n3. 抽樣查 SIP 200 OK SDP (`c=`) 同雙向 RTP 封包統計",
+        promptEn: "【🎮 Game Mode】\nAt 02:17, an enterprise SIP trunk customer reports outbound callers hear the callee, but hear silence back (One-Way Audio). NMS shows the trunk `In-Service`.\n\nWhat would you check first?\n1. Confirm scope and recent maintenance changes\n2. Restart the SBC media board immediately\n3. Check SIP 200 OK SDP (`c=`) and bidirectional RTP counters",
+        choicesZh: ["1. 確認 Scope 與近期變更", "2. 重啟 SBC 板卡", "3. 查 SIP/SDP 與 RTP 統計"],
+        choicesEn: ["1. Confirm Scope & Changes", "2. Restart SBC", "3. Check SIP/SDP & RTP"],
+        rootZh: "內網媒體閘道器喺 30 分鐘前嘅 Firewall/NAT 變更後，將 Private IP 寫入 SDP `c=` 欄位，SBC 未做 NAT Media Handling，導致回程 RTP 封包無法送達（SBC RX RTP = 0）。",
+        rootEn: "Following a firewall/NAT change 30 minutes ago, an internal gateway leaked a private IP in SDP `c=`, and the SBC lacked NAT media handling, resulting in SBC RX RTP = 0.",
+        sopZh: "• 先確認單一 Trunk 影響範圍及近期維護紀錄\n• 核對 SIP `200 OK` SDP `c=` 地址與雙向 RTP 計數\n• 經標準 Change Control 於 SBC 啟用 NAT Media Handling 並撥測驗證",
+        sopEn: "• Confirm single-trunk scope and correlate recent maintenance\n• Verify SIP `200 OK` SDP `c=` address and bidirectional RTP counters\n• Apply NAT media handling under approved Change Control and test"
+      },
+      {
+        id: "sc2",
+        level: "L2",
+        titleZh: "早高峰 SIP 503 / Cause 34 急升",
+        titleEn: "Sudden SIP 503 / Q.850 Cause 34 Spike",
+        promptZh: "【🎮 Game Mode】\n早上 09:45 繁忙時段，國內長途呼出突然出現大量失敗，信令返回 `SIP 503` 帶 `Q.850 Cause 34`。昨晚做過 Dial-plan 路由調整。\n\n你會點樣入手？\n1. 確認受影響目的地 Scope，並檢查 Primary Trunk 實時佔用率與 Overflow 路由優先級\n2. 直接將所有流量手動強行切去備用 Carrier\n3. 叫客戶稍後再試，等高峰期過去",
+        promptEn: "【🎮 Game Mode】\nAt 09:45 morning peak, national outbound calls spike with `SIP 503` / `Q.850 Cause 34`. A dial-plan update took place last night.\n\nHow do you triage?\n1. Confirm affected destination scope, check Primary Trunk utilization & overflow route priority\n2. Force-reroute all live traffic to backup carrier immediately\n3. Wait until peak traffic subsides",
+        choicesZh: ["1. 查 Scope、Trunk 滿載與路由優先級", "2. 強行切走全網流量", "3. 觀察等高峰期過"],
+        choicesEn: ["1. Check Scope, Capacity & Overflow", "2. Force-reroute all traffic", "3. Wait for peak to pass"],
+        rootZh: "Primary Carrier Trunk A 達到 100% 滿載，而昨晚 Dial-plan 更新時誤設咗 Overflow 路由優先級，導致溢出呼叫未能轉往備用 Trunk 而直接回傳 `SIP 503 / Q.850 Cause 34`。",
+        rootEn: "Primary Carrier Trunk A hit 100% capacity, and last night's dial-plan update misconfigured the overflow route priority, causing overflow calls to fail with `SIP 503 / Q.850 Cause 34`.",
+        sopZh: "• 確認失敗集中於特定長途字頭及 Primary Trunk 滿載\n• 對比昨晚 Dial-plan 變更前後嘅路由溢出優先級\n• 申請緊急 Change Control 修正 Overflow Route Priority 並監察 ASR 恢復",
+        sopEn: "• Confirm scope and 100% utilization on Primary Trunk A\n• Audit last night's dial-plan overflow priority changes\n• Restore overflow routing under approved Change Control and monitor ASR"
+      },
+      {
+        id: "sc3",
+        level: "L2",
+        titleZh: "IVR 按鍵無反應 (DTMF Failure)",
+        titleEn: "IVR DTMF Failure on High-Availability Hotline",
+        promptZh: "【🎮 Game Mode】\n高可用性客服熱線 IVR 歡迎語音播放清晰，但經 Mobile Carrier X 打入嘅用戶**按數字鍵完全冇反應**。\n\n邊個排查步驟最合理？\n1. 確認是否只限 Mobile Carrier X 入局，並檢查 SDP `telephone-event` (RFC 2833) Payload Type 協商\n2. 重啟整套 IVR 應用伺服器\n3. 關閉 SBC 所有 Codec 轉換功能",
+        promptEn: "【🎮 Game Mode】\nOn a high-availability hotline, the IVR welcome prompt plays clearly, but digits are ignored for inbound calls from Mobile Carrier X.\n\nWhich step is safest and most targeted?\n1. Confirm Carrier X inbound scope and check SDP `telephone-event` (RFC 2833) payload type negotiation\n2. Reboot the entire IVR cluster\n3. Disable all transcoding on the SBC globally",
+        choicesZh: ["1. 確認 Carrier Scope 與 RFC 2833 Payload", "2. 重啟整套 IVR", "3. 全局關閉 SBC Transcoding"],
+        choicesEn: ["1. Check Scope & RFC 2833 Payload", "2. Reboot IVR cluster", "3. Disable SBC transcoding"],
+        rootZh: "Mobile Carrier X 傳送 `RFC 2833` DTMF 使用 Payload Type `96`，而 IVR 端固定期望 `101`，SBC 未做 Payload Type 映射，導致按鍵事件被忽略。",
+        rootEn: "Mobile Carrier X sent `RFC 2833` DTMF with payload type `96` while the IVR expected `101`, causing a payload-type mismatch.",
+        sopZh: "• 鎖定單一來話 Carrier 範圍，避免影響其他正常熱線\n• 透過 masked SIP INVITE / 200 OK 核對 `rtpmap` `telephone-event` 數值\n• 經 Change Control 統一 SBC / IVR DTMF Payload Type 映射並進行端到端按鍵測試",
+        sopEn: "• Isolate scope to Mobile Carrier X inbound calls\n• Inspect `rtpmap` `telephone-event` payload types in masked SIP SDP\n• Align RFC 2833 payload mapping under Change Control and verify DTMF"
+      },
+      {
+        id: "sc4",
+        level: "L3",
+        titleZh: "IDD 國際字頭呼叫失敗 (+44 / +81)",
+        titleEn: "IDD Destination Failure (+44 / +81)",
+        promptZh: "【🎮 Game Mode】\n多個企業客戶同時反映撥打 `+44`（英國）同 `+81`（日本）即刻聽到忙音，本地及國內長途正常。Egress Gateway 紀錄顯示下游 Transit Partner 回傳 `SIP 503` 帶 `Q.850 Cause 38`。\n\n下一步點處理最專業？\n1. 整理受影響字頭、時間窗、Masked Call-IDs 與 Q.850 Cause 38 證據包，核對路由表並 Escalate 予 Transit Carrier\n2. 叫所有客戶改用私人手機打 IDD\n3. 修改本地交換機號碼長度分析表",
+        promptEn: "【🎮 Game Mode】\nMultiple customers report fast busy dialing `+44` and `+81`, while domestic calls work. Egress gateway logs show `SIP 503` with `Q.850 Cause 38` from a transit partner.\n\nWhat is the best next action?\n1. Build a clean escalation package (prefixes, timestamps, masked Call-IDs, Q.850 Cause 38) and escalate to the transit partner\n2. Tell customers to use personal mobile phones\n3. Alter local digit-analysis tables",
+        choicesZh: ["1. 整理證據包 Escalate 下游 Transit Carrier", "2. 叫客戶用手機打", "3. 改本地號碼分析表"],
+        choicesEn: ["1. Escalate with Masked CDR/SIP Evidence", "2. Ask users to use mobile", "3. Edit local digit analysis"],
+        rootZh: "下游 Transit Partner 國際路由發生 Network out of order（`Q.850 Cause 38`），影響經該出口前往 `+44` / `+81` 嘅呼叫。",
+        rootEn: "Downstream transit partner experienced network out of order (`Q.850 Cause 38`) on routes serving `+44` and `+81`.",
+        sopZh: "• 確認影響範圍為特定國際字頭（`+44` / `+81`）而非全網\n• 收集 Egress 側 Masked Call-IDs、時間戳與 `Q.850 Cause 38` 信令證據\n• 發出標準 Escalation Package 予 Transit Carrier 並按批准程序評估備援路由",
+        sopEn: "• Confirm scope limited to `+44` / `+81` egress prefixes\n• Gather masked Call-IDs, timestamps, and `Q.850 Cause 38` signaling\n• Escalate cleanly to transit partner and follow approved contingency routing"
+      },
+      {
+        id: "sc5",
+        level: "L3",
+        titleZh: "Pseudo-wire 與語音中繼同時中斷",
+        titleEn: "PW Down with Transport Alarms",
+        promptZh: "【🎮 Game Mode】\nCore 至某遠端站點嘅 Pseudo-wire（PW）及相關 Voice Trunks 同時顯示 `Out-of-Service`，翻查 NMS 發現 **2 分鐘前出現過關聯 MPLS Tunnel 傳輸告警**。\n\n你會點樣協調排查？\n1. 關聯 MPLS 傳輸告警時間線，在批准下做非侵入式狀態核對／Loopback 隔離，並協調傳輸團隊排查底層鏈路\n2. 直接刪除並重建成個 PW 實例\n3. 派人即刻去客戶辦公室換電話機",
+        promptEn: "【🎮 Game Mode】\nCore-to-site Pseudo-wire (PW) and voice trunks went `Out-of-Service`. NMS shows a **correlated MPLS tunnel alarm 2 minutes earlier**.\n\nHow do you proceed?\n1. Correlate the MPLS tunnel alarm timeline, run approved isolation checks, and coordinate with the transport team\n2. Delete and recreate the PW instance immediately\n3. Dispatch field tech to replace desk phones",
+        choicesZh: ["1. 關聯 MPLS 告警並協調傳輸團隊隔離", "2. 刪除重建 PW 實例", "3. 派員換客戶電話機"],
+        choicesEn: ["1. Correlate MPLS Alarm & Coordinate Transport", "2. Delete & recreate PW", "3. Replace customer phones"],
+        rootZh: "底層 MPLS 傳輸隧道中斷引發上層 Pseudo-wire（PW）及 Voice Trunks 連動離線，屬於傳輸層根因。",
+        rootEn: "Underlying MPLS transport tunnel failure triggered the upper-layer Pseudo-wire and voice trunk outage.",
+        sopZh: "• 先比對語音中繼離線與底層 MPLS Tunnel 告警時間先後\n• 避免在傳輸未恢復前盲目重建上層語音配置\n• 帶同告警 ID 與受影響 PW 清單協調傳輸團隊修復，恢復後再做 BERT / 通話驗證",
+        sopEn: "• Correlate voice trunk outage timestamps with MPLS tunnel alarms\n• Avoid destructive upper-layer rebuilds while transport is down\n• Coordinate with transport team using alarm IDs and verify via approved BERT/test calls post-recovery"
       }
-      return "oneWay";
-    }
+    ];
 
-    function generateReply(userMsg, presetKey = "") {
-      if (presetKey && DEMO_RESPONSES[presetKey]) {
-        return DEMO_RESPONSES[presetKey];
-      }
-
-      const msgLower = userMsg.trim().toLowerCase();
-      if (["503", "cause 34", "/cheat", "急用"].some(k => msgLower.includes(k))) {
-        return DEMO_RESPONSES.CHEAT_503;
-      }
-
-      const activeSc = detectCurrentScenario();
-
-      if (["2", "重啟", "切走", "切換"].some(k => msgLower.includes(k))) {
-        return (
-          "【🎮 Game Mode】\n\n" +
-          "⚠️ **資深同事提醒：** 喺未確認影響範圍同未經過 Change Control 審批之前，直接重啟板卡或強行切走流量屬於高風險操作，可能會影響其他正常通話。\n\n" +
-          "先做 **無風險（Non-destructive）** 嘅檢查：你想先確認 Scope（選項 `1`），定係查信令／媒體協商（選項 `3`）？"
-        );
-      }
-
-      if (["1", "3", "scope", "範圍", "sdp", "rtp", "dtmf", "rfc2833", "rfc 2833", "sip info"].some(k => msgLower.includes(k))) {
-        if (activeSc === "dtmf") {
-          return (
-            "【🎮 Game Mode】\n\n" +
-            "方向準確！先核對 DTMF 協商與近期變更。\n\n" +
-            "排查後發現 SBC 與 IVR 之間嘅 `RFC 2833 (telephone-event)` Payload Type 唔一致，導致按鍵音未被正確解析。\n\n" +
-            "🎉 **成功定位 Root Cause！** [XP_AWARDED: 100]\n\n" +
-            "**Standard SOP Summary：**\n" +
-            "1. 確認受影響範圍集中於 IVR 按鍵辨識，並關聯昨晚 SBC Codec 微調。\n" +
-            "2. 核對 `RFC 2833` Payload Type、`SIP INFO` 或 `In-band` 協商狀態。\n" +
-            "3. 經 Change Control 修正兩端設定並進行端到端撥測。"
-          );
-        }
-
-        return (
-          "【🎮 Game Mode】\n\n" +
-          "判斷得好冷靜！**「Before blaming the carrier, confirm the scope.」**\n\n" +
-          "進一步排查後你發現：\n" +
-          "- 只有呢條新割接嘅 SIP Trunk 有單通，其他舊 Trunk 正常。\n" +
-          "- 抽樣 SIP `200 OK` 入面嘅 SDP 顯示，內網媒體閘道器將 **Private IP** 直接寫入咗 `c=IN IP4` 欄位，SBC 未做 NAT 媒體地址改寫，導致對方 RTP 封包送唔返入嚟。\n\n" +
-          "🎉 **恭喜你成功定位 Root Cause！** [XP_AWARDED: 100]\n\n" +
-          "**Standard SOP Summary：**\n" +
-          "1. 先確認影響範圍限定於單一 Trunk，避免誤觸全網路由。\n" +
-          "2. 透過 SIP/SDP 抓包核對 `c=` 連線地址與 RTP 雙向計數。\n" +
-          "3. 申請標準 Change Control 於 SBC 啟用對應 Trunk 嘅 NAT Media Handling 並進行撥測驗證。"
-        );
-      }
-
-      return (
-        "【🎮 Game Mode】\n\n" +
-        "收到！目前運行於 **純前端 Static 模擬模式**。\n" +
-        "你可以直接撳上方嘅**預設情境按鈕**開始練功，或者輸入選項編號（例如 `1` 或 `3`）推進當前排障劇情。"
-      );
-    }
-
-    function formatText(text) {
-      return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>");
-    }
-
-    function renderChat() {
-      const box = document.getElementById("chatBox");
-      if (history.length === 0) {
-        box.innerHTML = `<div class="empty-hint">點擊上方情境按鈕開始排障練功，或喺下方輸入框輸入選項編號（例如 1 或 3）及指令（如 /cheat、503）。</div>`;
-        return;
-      }
-      box.innerHTML = "";
-      history.forEach(turn => {
-        const div = document.createElement("div");
-        div.className = `msg ${turn.role}`;
-        div.innerHTML = formatText(turn.content);
-        box.appendChild(div);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function handleInteraction(userMsg, presetKey = "") {
-      if (!userMsg || !userMsg.trim()) return;
-      let reply = generateReply(userMsg, presetKey);
-      const mode = reply.includes("【🚨 Emergency Cheat Sheet】") ? "🚨 Emergency Cheat Sheet" : "🎮 Game Mode";
-
-      if (reply.includes("[XP_AWARDED: 100]")) {
-        xp += 100;
-        solved += 1;
-        reply = reply.replace("[XP_AWARDED: 100]", "🏆 **+100 NOC XP Awarded!**");
-      }
-
-      history.push({ role: "user", content: userMsg });
-      history.push({ role: "assistant", content: reply });
-      updateStatusBanner(mode);
-      renderChat();
-    }
-
-    function triggerPreset(msg, presetKey) {
-      handleInteraction(msg, presetKey);
-    }
-
-    function sendInput() {
-      const input = document.getElementById("msgInput");
-      const val = input.value;
-      if (!val.trim()) return;
-      input.value = "";
-      handleInteraction(val, "");
-    }
-
-    function resetSession() {
-      history = [];
-      xp = 0;
-      solved = 0;
-      updateStatusBanner("Standby");
-      renderChat();
-    }
-
-    updateStatusBanner("Standby");
-  </script>
-</body>
-</html>
+    const CHEAT_TOPICS = [
+      {
+        key: "503",
+        label: "SIP 503 / Cause 34",
+        keys: ["503", "cause 34"],
+        body:
+          "【🚨 Emergency Cheat Sheet】\n\n" +
+          "## What It Usually Means\n" +
+          "SIP 503 (Service Unavailable) / Q.850 Cause 34 (No circuit available) indicates trunk congestion, maintenance, routing misconfiguration, or downstream carrier rejection.\n\n" +
+          "## Immediate Triage & Check Steps\n" +
+          "1. Confirm scope: single destination, single trunk, site, or widespread.\n" +
+          "2. Check real-time trunk/route status and channel utilization in NMS/SBC.\n" +
+          "3. Review recent dial-plan, routing, or carrier maintenance changes.\n" +
+          "4. Inspect `Reason` and `Retry-After` headers in masked SIP traces.\n\n" +
+          "## What to Look For\n" +
+          "- 100% trunk utilization or `Blocked` / `Out-of-Service` state\n" +
+          "- Abrupt failure spike matching a recent change window\n" +
+          "- Upstream carrier rejection patterns in CDRs"
+      },
+      {
+        key: "486",
+        label: "SIP 4
