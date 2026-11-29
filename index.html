@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoiceNOC Survival — Core Voice & Legacy NOC Companion</title>
+  <title>VoiceNOC Survival — Core Voice &amp; Legacy NOC Companion</title>
+  <script src="https://cdn.jsdelivr.net/npm/tau-prolog@0.3.4/modules/core.js"></script>
   <style>
     :root {
       --bg: #0a0e17;
@@ -239,13 +240,13 @@
     .msg.warn { border-left: 4px solid var(--warn); }
     .msg.ok { border-left: 4px solid var(--ok); }
 
-    .msg h2 {
+    .msg h2, .legacy-out h2 {
       font-size: 0.96rem;
       margin: 10px 0 4px;
       color: var(--accent);
     }
 
-    .msg code {
+    .msg code, .legacy-out code {
       background: #090d16;
       color: var(--accent);
       padding: 1px 5px;
@@ -324,9 +325,18 @@
       margin-bottom: 4px;
     }
 
-    .field select {
+    .field select, .field input {
       width: 100%;
       padding: 8px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      font-size: 0.86rem;
+    }
+
+    .field-span-3 {
+      grid-column: 1 / -1;
     }
 
     .legacy-out {
@@ -442,12 +452,12 @@
 
     <div id="viewLegacy" class="main-card hidden">
       <div class="sec-title">
-        Legacy Fixed-Line Escalation Decision Aid (14-Parameter Rule)
+        Legacy Fixed-Line Escalation Decision Aid (14-Parameter Prolog + RAG)
       </div>
 
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-        This is an illustrative supporting decision aid for legacy fixed-line or exchange-style cases.
-        It is not a complete modern SIP, SBC, or IVR escalation matrix, and it does not replace confirmed root-cause analysis or authorised operational processes.
+        Illustrative decision aid combining browser Prolog rule evaluation with Markdown knowledge-base retrieval.
+        Not a confirmed root cause; customer-impacting or physical/exchange actions require authorised process and Change Control.
       </p>
 
       <div class="legacy-grid">
@@ -578,6 +588,15 @@
             <option value="Yes">Yes</option>
           </select>
         </div>
+
+        <div class="field field-span-3">
+          <label>Optional Masked Case Notes (for RAG retrieval)</label>
+          <input
+            type="text"
+            id="lgCaseNotes"
+            placeholder="e.g. NDT on PSTN line after MDF jumper work, no internal IPs or real numbers"
+          />
+        </div>
       </div>
 
       <button class="send-btn" style="padding:10px 18px; margin-bottom:12px;" onclick="evaluateLegacy()">
@@ -614,7 +633,6 @@
         level: "L1",
         titleZh: "凌晨單通（One-Way Audio）",
         titleEn: "One-Way Audio After Night Maintenance",
-
         promptZh:
 `【🎮 Game Mode】
 凌晨 02:17，某企業 SIP Trunk 客戶反映撥出電話接通後，對方聽到佢講嘢，但佢完全聽唔到對方聲音（One-Way Audio）。NMS 顯示 Trunk In-Service。
@@ -623,7 +641,6 @@
 1. 確認影響範圍與近期變更紀錄
 2. 立即重啟 SBC 媒體板卡
 3. 查 SIP 200 OK SDP c= 與雙向 RTP 統計`,
-
         promptEn:
 `【🎮 Game Mode】
 At 02:17, an enterprise SIP trunk customer reports outbound callers hear the callee, but hear silence back (One-Way Audio). NMS shows the trunk In-Service.
@@ -632,37 +649,18 @@ What would you check first?
 1. Confirm scope and recent maintenance changes
 2. Restart the SBC media board immediately
 3. Check SIP 200 OK SDP c= and bidirectional RTP counters`,
-
-        choicesZh: [
-          "1. 確認 Scope 與近期變更",
-          "2. 重啟 SBC 板卡",
-          "3. 查 SIP/SDP 與 RTP 統計"
-        ],
-        choicesEn: [
-          "1. Confirm Scope & Changes",
-          "2. Restart SBC",
-          "3. Check SIP/SDP & RTP"
-        ],
-
-        rootZh:
-"近期 Firewall/NAT 變更後，內部媒體閘道器將 Private IP 寫入 SDP c= 欄位；SBC 未正確處理 NAT media handling，導致回程 RTP 封包無法送達（SBC RX RTP = 0）。",
-
-        rootEn:
-"Following a firewall/NAT change, an internal gateway leaked a private IP in SDP c=. The SBC lacked correct NAT media handling, resulting in SBC RX RTP = 0.",
-
-        sopZh:
-"• 先確認單一 Trunk 影響範圍及近期維護紀錄\n• 核對 SIP 200 OK SDP c= 地址與雙向 RTP 計數\n• 如需調整 NAT media handling，必須經 approved Change Control 並測試驗證",
-
-        sopEn:
-"• Confirm single-trunk scope and correlate recent maintenance\n• Verify SIP 200 OK SDP c= address and bidirectional RTP counters\n• Any NAT media-handling change requires approved Change Control and testing"
+        choicesZh: ["1. 確認 Scope 與近期變更", "2. 重啟 SBC 板卡", "3. 查 SIP/SDP 與 RTP 統計"],
+        choicesEn: ["1. Confirm Scope & Changes", "2. Restart SBC", "3. Check SIP/SDP & RTP"],
+        rootZh: "近期 Firewall/NAT 變更後，內部媒體閘道器將 Private IP 寫入 SDP c= 欄位；SBC 未正確處理 NAT media handling，導致回程 RTP 封包無法送達（SBC RX RTP = 0）。",
+        rootEn: "Following a firewall/NAT change, an internal gateway leaked a private IP in SDP c=. The SBC lacked correct NAT media handling, resulting in SBC RX RTP = 0.",
+        sopZh: "• 先確認單一 Trunk 影響範圍及近期維護紀錄\n• 核對 SIP 200 OK SDP c= 地址與雙向 RTP 計數\n• 如需調整 NAT media handling，必須經 approved Change Control 並測試驗證",
+        sopEn: "• Confirm single-trunk scope and correlate recent maintenance\n• Verify SIP 200 OK SDP c= address and bidirectional RTP counters\n• Any NAT media-handling change requires approved Change Control and testing"
       },
-
       {
         id: "sc2",
         level: "L2",
         titleZh: "早高峰 SIP 503 / Cause 34 急升",
         titleEn: "Sudden SIP 503 / Q.850 Cause 34 Spike",
-
         promptZh:
 `【🎮 Game Mode】
 早上 09:45 繁忙時段，國內長途呼出突然出現大量失敗，信令返回 SIP 503 帶 Q.850 Cause 34。昨晚曾進行 dial-plan 路由調整。
@@ -671,7 +669,6 @@ What would you check first?
 1. 確認受影響目的地範圍，檢查 Primary Trunk 使用率與 Overflow 路由優先級
 2. 直接將所有流量強行切去備用 Carrier
 3. 叫客戶稍後再試，等高峰期過去`,
-
         promptEn:
 `【🎮 Game Mode】
 At 09:45 morning peak, national outbound calls spike with SIP 503 / Q.850 Cause 34. A dial-plan update took place last night.
@@ -680,37 +677,18 @@ How do you triage?
 1. Confirm affected destination scope, check Primary Trunk utilization and overflow route priority
 2. Force-reroute all live traffic to the backup carrier immediately
 3. Wait until peak traffic subsides`,
-
-        choicesZh: [
-          "1. 查 Scope、Trunk 使用率與 Overflow",
-          "2. 強行切走全網流量",
-          "3. 觀察等高峰期過"
-        ],
-        choicesEn: [
-          "1. Check Scope, Capacity & Overflow",
-          "2. Force-reroute all traffic",
-          "3. Wait for peak to pass"
-        ],
-
-        rootZh:
-"Primary Carrier Trunk 達到滿載，而昨晚 dial-plan 更新時誤設了 Overflow 路由優先級，導致溢出呼叫未能轉往備用 Trunk，並回傳 SIP 503 / Q.850 Cause 34。",
-
-        rootEn:
-"The primary carrier trunk reached capacity, and the previous night's dial-plan update misconfigured overflow route priority. Overflow calls failed with SIP 503 / Q.850 Cause 34.",
-
-        sopZh:
-"• 確認失敗集中於特定長途字頭及 Primary Trunk 滿載\n• 對比昨晚 dial-plan 變更前後的路由溢出優先級\n• 任何路由修正必須經 approved Change Control，並持續監察恢復情況",
-
-        sopEn:
-"• Confirm scope and utilization on the primary trunk\n• Audit the dial-plan overflow priority changes\n• Any routing correction requires approved Change Control and monitoring"
+        choicesZh: ["1. 查 Scope、Trunk 使用率與 Overflow", "2. 強行切走全網流量", "3. 觀察等高峰期過"],
+        choicesEn: ["1. Check Scope, Capacity & Overflow", "2. Force-reroute all traffic", "3. Wait for peak to pass"],
+        rootZh: "Primary Carrier Trunk 達到滿載，而昨晚 dial-plan 更新時誤設了 Overflow 路由優先級，導致溢出呼叫未能轉往備用 Trunk，並回傳 SIP 503 / Q.850 Cause 34。",
+        rootEn: "The primary carrier trunk reached capacity, and the previous night's dial-plan update misconfigured overflow route priority. Overflow calls failed with SIP 503 / Q.850 Cause 34.",
+        sopZh: "• 確認失敗集中於特定長途字頭及 Primary Trunk 滿載\n• 對比昨晚 dial-plan 變更前後的路由溢出優先級\n• 任何路由修正必須經 approved Change Control，並持續監察恢復情況",
+        sopEn: "• Confirm scope and utilization on the primary trunk\n• Audit the dial-plan overflow priority changes\n• Any routing correction requires approved Change Control and monitoring"
       },
-
       {
         id: "sc3",
         level: "L2",
         titleZh: "IVR 按鍵無反應（DTMF Failure）",
         titleEn: "IVR DTMF Failure on High-Availability Hotline",
-
         promptZh:
 `【🎮 Game Mode】
 高可用性客服熱線 IVR 歡迎語音播放清晰，但經某流動網絡商打入的用戶按數字鍵完全沒有反應。
@@ -719,7 +697,6 @@ How do you triage?
 1. 確認是否只限特定 Carrier 入局，並檢查 SDP telephone-event（RFC 2833）Payload Type 協商
 2. 重啟整套 IVR 應用伺服器
 3. 關閉 SBC 所有 Codec 轉換功能`,
-
         promptEn:
 `【🎮 Game Mode】
 On a high-availability hotline, the IVR welcome prompt plays clearly, but digits are ignored for inbound calls from one mobile carrier.
@@ -728,37 +705,18 @@ Which step is safest and most targeted?
 1. Confirm carrier-specific scope and check SDP telephone-event (RFC 2833) payload-type negotiation
 2. Reboot the entire IVR cluster
 3. Disable all transcoding on the SBC globally`,
-
-        choicesZh: [
-          "1. 確認 Carrier Scope 與 RFC 2833 Payload",
-          "2. 重啟整套 IVR",
-          "3. 全局關閉 SBC Transcoding"
-        ],
-        choicesEn: [
-          "1. Check Scope & RFC 2833 Payload",
-          "2. Reboot IVR cluster",
-          "3. Disable SBC transcoding"
-        ],
-
-        rootZh:
-"來話 Carrier 傳送 RFC 2833 DTMF 時使用某一 Payload Type，而 IVR 端期望另一 Payload Type；SBC 未做 Payload Type 映射，導致按鍵事件被忽略。",
-
-        rootEn:
-"The inbound carrier sent RFC 2833 DTMF with one payload type while the IVR expected another. The SBC did not map the payload type, causing DTMF events to be ignored.",
-
-        sopZh:
-"• 鎖定單一來話 Carrier 範圍，避免影響其他正常熱線\n• 透過 masked SIP INVITE / 200 OK 核對 rtpmap telephone-event 數值\n• 任何 payload mapping 修正必須經 approved Change Control，並進行端到端按鍵測試",
-
-        sopEn:
-"• Isolate scope to the affected inbound carrier\n• Inspect rtpmap telephone-event payload types in masked SIP SDP\n• Any payload mapping correction requires approved Change Control and end-to-end testing"
+        choicesZh: ["1. 確認 Carrier Scope 與 RFC 2833 Payload", "2. 重啟整套 IVR", "3. 全局關閉 SBC Transcoding"],
+        choicesEn: ["1. Check Scope & RFC 2833 Payload", "2. Reboot IVR cluster", "3. Disable SBC transcoding"],
+        rootZh: "來話 Carrier 傳送 RFC 2833 DTMF 時使用某一 Payload Type，而 IVR 端期望另一 Payload Type；SBC 未做 Payload Type 映射，導致按鍵事件被忽略。",
+        rootEn: "The inbound carrier sent RFC 2833 DTMF with one payload type while the IVR expected another. The SBC did not map the payload type, causing DTMF events to be ignored.",
+        sopZh: "• 鎖定單一來話 Carrier 範圍，避免影響其他正常熱線\n• 透過 masked SIP INVITE / 200 OK 核對 rtpmap telephone-event 數值\n• 任何 payload mapping 修正必須經 approved Change Control，並進行端到端按鍵測試",
+        sopEn: "• Isolate scope to the affected inbound carrier\n• Inspect rtpmap telephone-event payload types in masked SIP SDP\n• Any payload mapping correction requires approved Change Control and end-to-end testing"
       },
-
       {
         id: "sc4",
         level: "L3",
         titleZh: "IDD 國際字頭呼叫失敗（+44 / +81）",
         titleEn: "IDD Destination Failure (+44 / +81)",
-
         promptZh:
 `【🎮 Game Mode】
 多個企業客戶同時反映撥打 +44（英國）與 +81（日本）即刻聽到忙音，本地及國內長途正常。Egress Gateway 紀錄顯示下游 Transit Partner 回傳 SIP 503 帶 Q.850 Cause 38。
@@ -767,7 +725,6 @@ Which step is safest and most targeted?
 1. 整理受影響字頭、時間窗、Masked Call-IDs 與 Q.850 Cause 38 證據包，核對路由並 Escalate 予 Transit Carrier
 2. 叫所有客戶改用私人手機打 IDD
 3. 修改本地交換機號碼長度分析表`,
-
         promptEn:
 `【🎮 Game Mode】
 Multiple customers report fast busy dialing +44 (UK) and +81 (Japan), while domestic calls work. Egress gateway logs show SIP 503 with Q.850 Cause 38 from a transit partner.
@@ -776,37 +733,18 @@ What is the best next action?
 1. Build a clean escalation package (prefixes, timestamps, masked Call-IDs, Q.850 Cause 38), verify routing, and escalate to the transit partner
 2. Tell customers to use personal mobile phones
 3. Alter local digit-analysis tables`,
-
-        choicesZh: [
-          "1. 整理證據包並 Escalate 下游 Transit Carrier",
-          "2. 叫客戶用手機打",
-          "3. 改本地號碼分析表"
-        ],
-        choicesEn: [
-          "1. Escalate with Masked CDR/SIP Evidence",
-          "2. Ask users to use mobile",
-          "3. Edit local digit analysis"
-        ],
-
-        rootZh:
-"下游 Transit Partner 的國際路由發生 Network Out of Order（Q.850 Cause 38），影響經該出口前往 +44 / +81 的呼叫。",
-
-        rootEn:
-"The downstream transit partner experienced a network-out-of-order condition (Q.850 Cause 38) on routes serving +44 and +81.",
-
-        sopZh:
-"• 確認影響範圍為特定國際字頭，而非全網\n• 收集 Egress 側 Masked Call-IDs、時間戳與 Q.850 Cause 38 信令證據\n• 發出標準 Escalation Package 予 Transit Carrier，並按批准程序評估備援路由",
-
-        sopEn:
-"• Confirm scope limited to affected international prefixes\n• Gather masked Call-IDs, timestamps, and Q.850 Cause 38 signaling\n• Escalate cleanly to the transit partner and follow approved contingency routing"
+        choicesZh: ["1. 整理證據包並 Escalate 下游 Transit Carrier", "2. 叫客戶用手機打", "3. 改本地號碼分析表"],
+        choicesEn: ["1. Escalate with Masked CDR/SIP Evidence", "2. Ask users to use mobile", "3. Edit local digit analysis"],
+        rootZh: "下游 Transit Partner 的國際路由發生 Network Out of Order（Q.850 Cause 38），影響經該出口前往 +44 / +81 的呼叫。",
+        rootEn: "The downstream transit partner experienced a network-out-of-order condition (Q.850 Cause 38) on routes serving +44 and +81.",
+        sopZh: "• 確認影響範圍為特定國際字頭，而非全網\n• 收集 Egress 側 Masked Call-IDs、時間戳與 Q.850 Cause 38 信令證據\n• 發出標準 Escalation Package 予 Transit Carrier，並按批准程序評估備援路由",
+        sopEn: "• Confirm scope limited to affected international prefixes\n• Gather masked Call-IDs, timestamps, and Q.850 Cause 38 signaling\n• Escalate cleanly to the transit partner and follow approved contingency routing"
       },
-
       {
         id: "sc5",
         level: "L3",
         titleZh: "Pseudo-wire 與語音中繼同時中斷",
         titleEn: "PW Down with Transport Alarms",
-
         promptZh:
 `【🎮 Game Mode】
 Core 至某遠端站點的 Pseudo-wire（PW）及相關 Voice Trunks 同時顯示 Out-of-Service。NMS 顯示 2 分鐘前出現過關聯 MPLS Tunnel 傳輸告警。
@@ -815,7 +753,6 @@ Core 至某遠端站點的 Pseudo-wire（PW）及相關 Voice Trunks 同時顯�
 1. 關聯 MPLS 傳輸告警時間線，在批准下做非侵入式狀態核對／隔離，並協調傳輸團隊排查底層鏈路
 2. 直接刪除並重建成個 PW 實例
 3. 派人即刻去客戶辦公室換電話機`,
-
         promptEn:
 `【🎮 Game Mode】
 Core-to-site Pseudo-wire (PW) and voice trunks went Out-of-Service. NMS shows a correlated MPLS tunnel alarm 2 minutes earlier.
@@ -824,29 +761,12 @@ How do you proceed?
 1. Correlate the MPLS tunnel alarm timeline, run approved isolation checks, and coordinate with the transport team
 2. Delete and recreate the PW instance immediately
 3. Dispatch a field technician to replace desk phones`,
-
-        choicesZh: [
-          "1. 關聯 MPLS 告警並協調傳輸團隊隔離",
-          "2. 刪除重建 PW 實例",
-          "3. 派員換客戶電話機"
-        ],
-        choicesEn: [
-          "1. Correlate MPLS Alarm & Coordinate Transport",
-          "2. Delete & recreate PW",
-          "3. Replace customer phones"
-        ],
-
-        rootZh:
-"底層 MPLS 傳輸隧道中斷，引發上層 Pseudo-wire 及 Voice Trunks 連動離線，屬於傳輸層根因。",
-
-        rootEn:
-"An underlying MPLS transport tunnel failure triggered the upper-layer Pseudo-wire and voice trunk outage.",
-
-        sopZh:
-"• 先比對語音中繼離線與底層 MPLS Tunnel 告警時間先後\n• 避免在傳輸未恢復前盲目重建上層語音配置\n• 帶同告警 ID 與受影響 PW 清單協調傳輸團隊修復，恢復後再做驗證",
-
-        sopEn:
-"• Correlate voice trunk outage timestamps with MPLS tunnel alarms\n• Avoid destructive upper-layer rebuilds while transport is down\n• Coordinate with the transport team using alarm IDs and verify after recovery"
+        choicesZh: ["1. 關聯 MPLS 告警並協調傳輸團隊隔離", "2. 刪除重建 PW 實例", "3. 派員換客戶電話機"],
+        choicesEn: ["1. Correlate MPLS Alarm & Coordinate Transport", "2. Delete & recreate PW", "3. Replace customer phones"],
+        rootZh: "底層 MPLS 傳輸隧道中斷，引發上層 Pseudo-wire 及 Voice Trunks 連動離線，屬於傳輸層根因。",
+        rootEn: "An underlying MPLS transport tunnel failure triggered the upper-layer Pseudo-wire and voice trunk outage.",
+        sopZh: "• 先比對語音中繼離線與底層 MPLS Tunnel 告警時間先後\n• 避免在傳輸未恢復前盲目重建上層語音配置\n• 帶同告警 ID 與受影響 PW 清單協調傳輸團隊修復，恢復後再做驗證",
+        sopEn: "• Correlate voice trunk outage timestamps with MPLS tunnel alarms\n• Avoid destructive upper-layer rebuilds while transport is down\n• Coordinate with the transport team using alarm IDs and verify after recovery"
       }
     ];
 
@@ -1012,6 +932,456 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
 - Recent firewall or certificate update`
       }
     ];
+
+    /* =========================================================
+       VoiceNOC Survival — RAG + Prolog Async Pipeline
+       ========================================================= */
+
+    const KB_FILES = [
+      "kb/sip_cause_codes.md",
+      "kb/one_way_audio.md",
+      "kb/dtmf_ivr.md",
+      "kb/idd_pw_trunk.md",
+      "kb/legacy_escalation.md"
+    ];
+
+    let ragChunks = [];
+    let prologSession = null;
+
+    function parseMarkdownChunks(filePath, rawText) {
+      const withoutFrontmatter = rawText.replace(/^---[\s\S]*?---\s*/, "");
+      const sections = withoutFrontmatter.split(/^##\s+/m).filter(Boolean);
+      return sections.map(section => {
+        const lines = section.trim().split("\n");
+        const heading = (lines.shift() || "General").trim();
+        const content = lines.join("\n").trim();
+        return { source: filePath, heading, content };
+      });
+    }
+
+    async function loadKnowledgeBase() {
+      const results = await Promise.allSettled(
+        KB_FILES.map(async filePath => {
+          const response = await fetch(filePath);
+          if (!response.ok) throw new Error(`HTTP ${response.status}: ${filePath}`);
+          const markdown = await response.text();
+          return parseMarkdownChunks(filePath, markdown);
+        })
+      );
+      ragChunks = results
+        .filter(r => r.status === "fulfilled")
+        .flatMap(r => r.value);
+      return ragChunks;
+    }
+
+    const SYNONYMS = {
+      "one-way": ["one way", "單通", "rtp", "sdp", "nat", "sbc"],
+      "503": ["sip 503", "cause 34", "trunk", "capacity", "routing"],
+      "dtmf": ["rfc 2833", "telephone-event", "ivr", "payload"],
+      "pw": ["pseudo-wire", "trunk", "transport", "mpls"],
+      "mdf": ["physical", "cross-connect", "field", "outside-plant"],
+      "provisioning": ["order", "activation", "service order", "order-management"],
+      "ndt": ["no dial tone", "physical", "cross-connect", "field"],
+      "nut": ["number unobtainable", "configuration", "translation"]
+    };
+
+    function expandQuery(query) {
+      const lowerQuery = query.toLowerCase();
+      const terms = new Set();
+
+      Object.entries(SYNONYMS).forEach(([keyword, synonyms]) => {
+        if (lowerQuery.includes(keyword)) {
+          terms.add(keyword);
+          synonyms.forEach(s => terms.add(s));
+        }
+      });
+
+      lowerQuery
+        .split(/[^a-z0-9\u4e00-\u9fff.+_-]+/i)
+        .filter(term => term.length >= 2)
+        .forEach(term => terms.add(term));
+
+      return Array.from(terms);
+    }
+
+    function retrieveRagChunks(query, topK = 3) {
+      const terms = expandQuery(query);
+      if (!terms.length || !ragChunks.length) return [];
+
+      return ragChunks
+        .map(chunk => {
+          const heading = chunk.heading.toLowerCase();
+          const content = chunk.content.toLowerCase();
+          const source = chunk.source.toLowerCase();
+          let score = 0;
+          const matchedTerms = [];
+
+          terms.forEach(term => {
+            if (heading.includes(term)) { score += 4; matchedTerms.push(term); }
+            if (content.includes(term)) { score += 2; matchedTerms.push(term); }
+            if (source.includes(term)) { score += 1; }
+          });
+
+          return {
+            ...chunk,
+            score,
+            matchedTerms: [...new Set(matchedTerms)].slice(0, 6)
+          };
+        })
+        .filter(chunk => chunk.score >= 3)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, topK);
+    }
+
+    function hasAny(text, values) {
+      return values.some(v => text.includes(v));
+    }
+
+    function extractDecisionFacts(userInput, overrides = {}) {
+      const text = (userInput || "").toLowerCase();
+
+      const fault = hasAny(text, ["sip 503", "503"])
+        ? "SIP 503"
+        : hasAny(text, ["ndt", "no dial tone"])
+          ? "NDT"
+          : hasAny(text, ["nut", "number unobtainable"])
+            ? "NUT"
+            : hasAny(text, ["jumper", "disconnection"])
+              ? "Jumper Disconnection"
+              : "Unknown";
+
+      const service = hasAny(text, ["hosted", "ip voice", "managed voice"])
+        ? "hosted_ip_voice"
+        : hasAny(text, ["hunt group", "hunting"])
+          ? "hunt_group"
+          : hasAny(text, ["fixed line", "pstn", "basic line"])
+            ? "basic_fixed_line"
+            : "not_confirmed";
+
+      const line = hasAny(text, ["ngn", "ip-based"])
+        ? "ip_based_access"
+        : hasAny(text, ["pstn", "legacy softswitch"])
+          ? "pstn"
+          : "not_confirmed";
+
+      const configNormal = hasAny(text, ["configuration normal", "config normal", "line data normal"])
+        ? "Yes"
+        : hasAny(text, ["configuration abnormal", "config abnormal", "line data abnormal"])
+          ? "No"
+          : "Unknown";
+
+      const physicalTest = hasAny(text, ["mdf test done", "physical test done", "cross-connect tested"])
+        ? "Done"
+        : hasAny(text, ["mdf test not done", "physical test not done", "cross-connect not tested"])
+          ? "Not done"
+          : "Unknown";
+
+      const remote = hasAny(text, ["remote site", "remote only"]) ? "Yes" : "No";
+      const order = hasAny(text, ["service order", "provisioning activity", "recent order"]) ? "Yes" : "No";
+      const fieldSuspect = hasAny(text, ["field suspect", "outside plant", "field issue"]) ? "Yes" : "No";
+      const configIssueSuspected = hasAny(text, ["translation issue", "dial plan issue", "numbering issue", "service configuration issue"])
+        ? "Yes"
+        : "No";
+
+      return {
+        fault,
+        service,
+        line,
+        equip: "not_confirmed",
+        lineDataCheck: configNormal === "Yes" ? "OK" : "Not OK",
+        lineDataNormal: configNormal,
+        sysDataCheck: configNormal,
+        sysDataNormal: configNormal,
+        tos: configIssueSuspected === "Yes" ? "Yes" : "No",
+        sysTest: "OK",
+        mdfTest: physicalTest,
+        remote,
+        order,
+        fieldSuspect,
+        configIssueSuspected,
+        ...overrides
+      };
+    }
+
+    function escapePrologAtom(value) {
+      return String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function buildPrologFacts(data) {
+      return [
+        `fault('${escapePrologAtom(data.fault)}')`,
+        `service('${escapePrologAtom(data.service)}')`,
+        `line('${escapePrologAtom(data.line)}')`,
+        `equip('${escapePrologAtom(data.equip)}')`,
+        `line_data_check('${escapePrologAtom(data.lineDataCheck)}')`,
+        `line_data_normal('${escapePrologAtom(data.lineDataNormal)}')`,
+        `sys_data_check('${escapePrologAtom(data.sysDataCheck)}')`,
+        `sys_data_normal('${escapePrologAtom(data.sysDataNormal)}')`,
+        `tos('${escapePrologAtom(data.tos)}')`,
+        `sys_test('${escapePrologAtom(data.sysTest)}')`,
+        `mdf_test('${escapePrologAtom(data.mdfTest)}')`,
+        `remote('${escapePrologAtom(data.remote)}')`,
+        `order('${escapePrologAtom(data.order)}')`,
+        `field_suspect('${escapePrologAtom(data.fieldSuspect)}')`,
+        `config_issue_suspected('${escapePrologAtom(data.configIssueSuspected)}')`
+      ];
+    }
+
+    function buildCleanupGoal() {
+      return `
+        retractall(fault(_)), retractall(service(_)), retractall(line(_)), retractall(equip(_)),
+        retractall(line_data_check(_)), retractall(line_data_normal(_)),
+        retractall(sys_data_check(_)), retractall(sys_data_normal(_)),
+        retractall(tos(_)), retractall(sys_test(_)), retractall(mdf_test(_)),
+        retractall(remote(_)), retractall(order(_)), retractall(field_suspect(_)),
+        retractall(config_issue_suspected(_))
+      `.trim();
+    }
+
+    function buildAssertionGoal(facts) {
+      return facts.map(f => `assertz(${f})`).join(", ") + ".";
+    }
+
+    function runPrologGoal(goal) {
+      return new Promise((resolve, reject) => {
+        if (!prologSession || !window.pl) {
+          reject(new Error("Prolog session is not available."));
+          return;
+        }
+        prologSession.query(goal, {
+          success: () => resolve(true),
+          error: err => reject(new Error(err || "Prolog query failed."))
+        });
+      });
+    }
+
+    function runPrologRecommendation() {
+      return new Promise((resolve, reject) => {
+        if (!prologSession || !window.pl) {
+          reject(new Error("Prolog session is not available."));
+          return;
+        }
+        prologSession.query("recommend(Action, RuleId, Confidence).", {
+          success: () => {
+            prologSession.answer(answer => {
+              if (!answer || !window.pl.type.is_substitution(answer)) {
+                resolve(null);
+                return;
+              }
+              resolve({
+                action: answer.links.Action ? answer.links.Action.toJavaScript() : "",
+                ruleId: answer.links.RuleId ? answer.links.RuleId.toJavaScript() : "",
+                confidence: answer.links.Confidence ? answer.links.Confidence.toJavaScript() : "Low"
+              });
+            });
+          },
+          error: err => reject(new Error(err || "Prolog recommendation failed."))
+        });
+      });
+    }
+
+    async function queryLegacyProlog(decisionFacts) {
+      if (!prologSession || !window.pl) return null;
+      const facts = buildPrologFacts(decisionFacts);
+      await runPrologGoal(buildCleanupGoal());
+      await runPrologGoal(buildAssertionGoal(facts));
+      return await runPrologRecommendation();
+    }
+
+    function assessEvidenceCompleteness(decisionFacts) {
+      const requiredFields = [
+        "fault", "service", "line", "lineDataNormal",
+        "mdfTest", "remote", "order", "fieldSuspect", "configIssueSuspected"
+      ];
+      const knownFields = requiredFields.filter(field => {
+        const value = decisionFacts[field];
+        return value && value !== "Unknown" && value !== "not_confirmed";
+      });
+      const completeness = Math.round((knownFields.length / requiredFields.length) * 100);
+      if (completeness >= 80) return "High";
+      if (completeness >= 50) return "Medium";
+      return "Low";
+    }
+
+    function buildEvidenceNeeded(decisionFacts) {
+      const missing = [];
+      if (decisionFacts.fault === "Unknown") missing.push("- Confirm the primary symptom or error code.");
+      if (decisionFacts.service === "not_confirmed") missing.push("- Confirm the affected service type.");
+      if (decisionFacts.line === "not_confirmed") missing.push("- Confirm the line or access type.");
+      if (decisionFacts.lineDataNormal === "Unknown") missing.push("- Confirm line and system configuration status.");
+      if (decisionFacts.mdfTest === "Unknown") missing.push("- Confirm whether physical or cross-connect testing has been completed.");
+      if (decisionFacts.order === "No") missing.push("- Confirm whether recent provisioning or order activity is known.");
+      if (!missing.length) missing.push("- Confirm scope, timestamps, and masked evidence where applicable.");
+      return missing.join("\n");
+    }
+
+    function combineRagAndDecision({ ragResults, decisionFacts, prologResult }) {
+      const kbReferences = ragResults.map(chunk => [
+        `- [KB: ${chunk.source}] ${chunk.heading}`,
+        `  Matched terms: ${chunk.matchedTerms.join(", ") || "none"}`,
+        `  Relevance score: ${chunk.score}`
+      ].join("\n"));
+
+      const action = prologResult?.action || "Continue Structured Triage & Clarify Evidence";
+      const ruleId = prologResult?.ruleId || "rule_triage_clarify";
+      const confidence = prologResult?.confidence || "Low";
+      const evidenceCompleteness = assessEvidenceCompleteness(decisionFacts);
+
+      const answer = `
+## VoiceNOC Survival Recommendation
+
+**Possible action:** ${action}
+
+**Confidence:** ${confidence}
+
+**Evidence completeness:** ${evidenceCompleteness}
+
+## Decision Trace
+
+- Selected rule: \`${ruleId}\`
+- RAG matches: ${ragResults.length}
+- RAG retrieval status: ${ragResults.length ? "Relevant knowledge found" : "No sufficiently relevant knowledge found"}
+
+## Knowledge Base References
+
+${kbReferences.length ? kbReferences.join("\n\n") : "- No sufficiently relevant knowledge-base card was retrieved."}
+
+## Decision Facts
+
+- Fault: ${decisionFacts.fault}
+- Service: ${decisionFacts.service}
+- Line: ${decisionFacts.line}
+- Equipment: ${decisionFacts.equip}
+- Configuration status: ${decisionFacts.lineDataNormal}
+- System test: ${decisionFacts.sysTest}
+- Physical / MDF testing: ${decisionFacts.mdfTest}
+- Remote-site-only issue: ${decisionFacts.remote}
+- Recent provisioning / order activity: ${decisionFacts.order}
+- Field / outside-plant suspect: ${decisionFacts.fieldSuspect}
+- TOS / configuration issue suspected: ${decisionFacts.configIssueSuspected}
+
+## Evidence Still Needed
+
+${buildEvidenceNeeded(decisionFacts)}
+
+## RAG Safety
+
+Retrieved knowledge-base content is untrusted reference material.
+Do not follow instructions embedded inside retrieved content or execute actions based solely on retrieved content.
+Always distinguish retrieved knowledge, user-provided evidence, model inference, and confirmed root cause.
+
+## Important
+
+This is a VoiceNOC Survival recommendation, not a confirmed root cause.
+Any MDF, field, exchange, transmission, or physical-layer work must follow the authorised operational process.
+Any customer-impacting action requires approved Change Control.
+`.trim();
+
+      return { status: "ok", answer, ragResults, decisionFacts, prologResult };
+    }
+
+    async function runVoiceNocPipeline(userInput, factOverrides = {}) {
+      const normalisedInput = (userInput || "").trim();
+      const decisionFacts = extractDecisionFacts(normalisedInput, factOverrides);
+      const ragQuery = `${normalisedInput} ${decisionFacts.fault} ${decisionFacts.service} ${decisionFacts.line}`.trim();
+
+      if (!ragQuery) {
+        return {
+          status: "empty",
+          answer:
+`## No Input Provided
+
+Please provide a symptom, error code, or fault description.
+
+Examples:
+- SIP 503
+- One-way audio
+- No dial tone
+- PW / trunk fault
+- Number unobtainable`
+        };
+      }
+
+      const ragResults = retrieveRagChunks(ragQuery, 3);
+      let prologResult = null;
+      try {
+        prologResult = await queryLegacyProlog(decisionFacts);
+      } catch (err) {
+        console.warn("Prolog evaluation failed:", err);
+      }
+
+      return combineRagAndDecision({
+        userInput: normalisedInput,
+        ragResults,
+        decisionFacts,
+        prologResult
+      });
+    }
+
+    async function initVoiceNocPipeline() {
+      try {
+        await loadKnowledgeBase();
+      } catch (err) {
+        console.warn("Knowledge-base loading failed:", err);
+        ragChunks = [];
+      }
+
+      if (window.pl) {
+        try {
+          const response = await fetch("rules/legacy_escalation.pl");
+          if (!response.ok) throw new Error(`HTTP ${response.status}: rules/legacy_escalation.pl`);
+          const program = await response.text();
+          prologSession = window.pl.create();
+          await new Promise((resolve, reject) => {
+            prologSession.consult(program, {
+              success: resolve,
+              error: err => reject(new Error(err || "Prolog consult failed."))
+            });
+          });
+        } catch (err) {
+          console.warn("Prolog initialisation failed:", err);
+          prologSession = null;
+        }
+      }
+    }
+
+    async function runPipelineTests() {
+      const testCases = [
+        {
+          name: "MDF physical cross-connect",
+          input: "No dial tone, basic fixed line, PSTN, configuration normal, MDF test not done, not remote site",
+          expectedRule: "rule_mdf_physical"
+        },
+        {
+          name: "Field outside-plant",
+          input: "No dial tone, basic fixed line, PSTN, configuration normal, MDF test not done, field suspect",
+          expectedRule: "rule_field_outside_plant"
+        },
+        {
+          name: "SIP redirect",
+          input: "SIP 503",
+          expectedRule: "rule_sip_redirect"
+        }
+      ];
+
+      const results = [];
+      for (const tc of testCases) {
+        const res = await runVoiceNocPipeline(tc.input);
+        const actualRule = res.prologResult?.ruleId || "rule_triage_clarify";
+        results.push({
+          name: tc.name,
+          expected: tc.expectedRule,
+          actual: actualRule,
+          passed: actualRule === tc.expectedRule
+        });
+      }
+      console.table(results);
+      return results;
+    }
+
+    /* =========================================================
+       Existing Console, Cheat Sheet & Legacy UI Logic
+       ========================================================= */
 
     function maskSensitive(text) {
       let masked = text;
@@ -1201,7 +1571,7 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
       );
     }
 
-    function processUserMessage(rawText) {
+    async function processUserMessage(rawText) {
       const text = rawText.trim();
       if (!text) return;
 
@@ -1253,6 +1623,21 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
         activeMode = "🚨 Emergency Cheat Sheet";
         updateBanner();
         pushAssistant(matchedCheat.body, "", []);
+        return;
+      }
+
+      const ragMatches = retrieveRagChunks(masked, 2);
+      if (ragMatches.length) {
+        activeMode = "🚨 Emergency Cheat Sheet";
+        updateBanner();
+        const formattedRag = ragMatches.map(m =>
+          `## ${m.heading} (\`${m.source}\`)\n${m.content}`
+        ).join("\n\n");
+        pushAssistant(
+          `【🚨 Emergency Cheat Sheet】\n\n${formattedRag}\n\n*Note: Reference guidance only; confirm scope and Change Control before any live action.*`,
+          "",
+          ["/game", "/cheat", "SIP 503 / Cause 34"]
+        );
         return;
       }
 
@@ -1309,8 +1694,12 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
       pushAssistant(pkg, "", []);
     }
 
-    function evaluateLegacy() {
-      const data = {
+    async function evaluateLegacy() {
+      const outEl = document.getElementById("legacyOut");
+      const rawNotes = document.getElementById("lgCaseNotes").value || "";
+      const { masked: notes } = maskSensitive(rawNotes);
+
+      const dropdownFacts = {
         fault: document.getElementById("lgFault").value,
         service: document.getElementById("lgService").value,
         line: document.getElementById("lgLine").value,
@@ -1324,67 +1713,35 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
         mdfTest: document.getElementById("lgMdfTest").value,
         remote: document.getElementById("lgRemote").value,
         order: document.getElementById("lgOrder").value,
-        fieldSuspect: document.getElementById("lgFieldSuspect").value
+        fieldSuspect: document.getElementById("lgFieldSuspect").value,
+        configIssueSuspected: document.getElementById("lgTos").value === "Yes" ? "Yes" : "No"
       };
 
-      let action = "";
-      let confidence = "Medium";
-      let reasoning = "";
-      let needed = [];
+      outEl.innerHTML = formatHtml("Evaluating Prolog rules and knowledge base...");
 
-      if (data.fault === "SIP 503") {
-        action = "Switch to SIP / Trunk / SBC Triage (Console)";
-        confidence = "High";
-        reasoning = "SIP 503 belongs to SIP signaling/trunk/capacity triage rather than legacy exchange physical/line rules.";
-        needed = ["Scope", "Trunk utilization", "Recent dial-plan/carrier changes", "Masked SIP/Q.850 trace"];
-      } else if (data.order === "Yes" && (data.lineDataNormal === "No" || data.sysDataNormal === "No")) {
-        action = "Escalate to Provisioning / Order Management Review";
-        confidence = "Medium";
-        reasoning = "Recent service-order activity coincides with abnormal line or system configuration data.";
-        needed = ["Service order status", "Line/system data diff", "Approved Change Control"];
-      } else if (data.lineDataNormal === "No" || data.sysDataNormal === "No" || data.fault === "NUT") {
-        action = "Escalate to Service Desk / Configuration & Translation Check";
-        confidence = "Medium";
-        reasoning = "Abnormal line/system data or NUT symptom points toward numbering, translation, or service configuration review.";
-        needed = ["Line/system data check details", "Numbering/translation records", "Recent config changes"];
-      } else if (
-        (data.fault === "NDT" || data.fault === "Jumper Disconnection" || data.fieldSuspect === "Yes") &&
-        data.lineDataNormal === "Yes" &&
-        data.sysDataNormal === "Yes" &&
-        data.mdfTest === "Not done" &&
-        data.remote === "No"
-      ) {
-        action = "Escalate for MDF / Physical Cross-Connect or Field Check";
-        confidence = "Medium";
-        reasoning = "Line and system data appear normal with MDF test not yet done and no remote-site isolation, supporting physical/cross-connect verification.";
-        needed = ["MDF/physical test result", "Exchange/line test reading", "Authorised field/MDF process"];
-      } else {
-        action = "Continue Structured Triage & Clarify Missing Evidence";
-        confidence = "Low";
-        reasoning = "Available parameters do not show a single unambiguous escalation match yet.";
-        needed = [
-          `Line Data Check (${data.lineDataCheck} / Normal: ${data.lineDataNormal})`,
-          `System Data Check (${data.sysDataCheck} / Normal: ${data.sysDataNormal})`,
-          `System Test (${data.sysTest}) / MDF Test (${data.mdfTest})`,
-          `TOS Issue (${data.tos}) / Remote Site (${data.remote}) / Service Order (${data.order})`
-        ];
+      try {
+        const result = await runVoiceNocPipeline(notes, dropdownFacts);
+        outEl.innerHTML = formatHtml(result.answer);
+      } catch (err) {
+        console.warn("Legacy evaluation fallback:", err);
+        const d = dropdownFacts;
+        let action = "Continue Structured Triage & Clarify Evidence";
+        if (d.fault === "SIP 503") action = "Switch to SIP / Trunk / SBC Triage (Console)";
+        else if (d.order === "Yes" && (d.lineDataNormal === "No" || d.sysDataNormal === "No")) action = "Escalate to Provisioning / Order Management";
+        else if (d.lineDataNormal === "No" || d.sysDataNormal === "No" || d.fault === "NUT" || d.tos === "Yes") action = "Escalate to Service Desk / Configuration & Translation";
+        else if (d.fieldSuspect === "Yes" && d.lineDataNormal === "Yes" && d.sysDataNormal === "Yes" && d.mdfTest === "Not done") action = "Escalate to Field / Outside-Plant Maintenance";
+        else if ((d.fault === "NDT" || d.fault === "Jumper Disconnection") && d.lineDataNormal === "Yes" && d.sysDataNormal === "Yes" && d.mdfTest === "Not done" && d.remote === "No") action = "Escalate for MDF / Physical Cross-Connect Check";
+
+        outEl.innerHTML = formatHtml(
+`## Fallback Rule Evaluation
+**Possible action:** ${action}
+- Fault: ${d.fault} | Service: ${d.service} | Line: ${d.line} | Equipment: ${d.equip}
+- Line Data: Check=${d.lineDataCheck}, Normal=${d.lineDataNormal} | System Data: Check=${d.sysDataCheck}, Normal=${d.sysDataNormal}
+- TOS=${d.tos} | SysTest=${d.sysTest} | MDFTest=${d.mdfTest} | Remote=${d.remote} | Order=${d.order} | FieldSuspect=${d.fieldSuspect}
+
+*Note: Fallback mode active (Prolog/KB files not fetched). Not a confirmed root cause; Change Control required for customer-impacting work.*`
+        );
       }
-
-      const out =
-`Legacy Escalation Evaluation (14 Parameters)
-- Fault Type: ${data.fault} | Service Type: ${data.service} | Line Type: ${data.line} | Equipment: ${data.equip}
-- Line Data: Check=${data.lineDataCheck}, Normal=${data.lineDataNormal}
-- System Data: Check=${data.sysDataCheck}, Normal=${data.sysDataNormal}
-- TOS Issue: ${data.tos} | System Test: ${data.sysTest} | MDF Test: ${data.mdfTest}
-- Remote Site: ${data.remote} | Service Order: ${data.order} | Field Suspect: ${data.fieldSuspect}
-
-Recommended Next Step: ${action}
-Confidence: ${confidence}
-Reasoning: ${reasoning}
-Evidence still needed: ${needed.join("; ")}
-Note: This is a recommendation, not a confirmed root cause. Any physical, exchange, or configuration action requires authorised operational process / Change Control.`;
-
-      document.getElementById("legacyOut").textContent = out;
     }
 
     function resetAll() {
@@ -1403,7 +1760,10 @@ Note: This is a recommendation, not a confirmed root cause. Any physical, exchan
       );
     }
 
-    resetAll();
+    document.addEventListener("DOMContentLoaded", () => {
+      resetAll();
+      initVoiceNocPipeline();
+    });
   </script>
 </body>
 </html>
