@@ -1287,10 +1287,9 @@ Any customer-impacting action requires approved Change Control.
 
     async function runVoiceNocPipeline(userInput, factOverrides = {}) {
       const normalisedInput = (userInput || "").trim();
-      const decisionFacts = extractDecisionFacts(normalisedInput, factOverrides);
-      const ragQuery = `${normalisedInput} ${decisionFacts.fault} ${decisionFacts.service} ${decisionFacts.line}`.trim();
+      const hasOverrides = Object.keys(factOverrides).length > 0;
 
-      if (!ragQuery) {
+      if (!normalisedInput && !hasOverrides) {
         return {
           status: "empty",
           answer:
@@ -1306,6 +1305,9 @@ Examples:
 - Number unobtainable`
         };
       }
+
+      const decisionFacts = extractDecisionFacts(normalisedInput, factOverrides);
+      const ragQuery = `${normalisedInput} ${decisionFacts.fault} ${decisionFacts.service} ${decisionFacts.line}`.trim();
 
       const ragResults = retrieveRagChunks(ragQuery, 3);
       let prologResult = null;
