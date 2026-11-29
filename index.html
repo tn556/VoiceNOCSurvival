@@ -1076,7 +1076,10 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
           ? "Not done"
           : "Unknown";
 
-      const remote = hasAny(text, ["remote site", "remote only"]) ? "Yes" : "No";
+      const remote = !hasAny(text, ["not remote site", "not remote only"]) &&
+        hasAny(text, ["remote site", "remote only"])
+        ? "Yes"
+        : "No";
       const order = hasAny(text, ["service order", "provisioning activity", "recent order"]) ? "Yes" : "No";
       const fieldSuspect = hasAny(text, ["field suspect", "outside plant", "field issue"]) ? "Yes" : "No";
       const configIssueSuspected = hasAny(text, ["translation issue", "dial plan issue", "numbering issue", "service configuration issue"])
@@ -1135,7 +1138,7 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
         retractall(tos(_)), retractall(sys_test(_)), retractall(mdf_test(_)),
         retractall(remote(_)), retractall(order(_)), retractall(field_suspect(_)),
         retractall(config_issue_suspected(_))
-      `.trim();
+      `.trim() + ".";
     }
 
     function buildAssertionGoal(facts) {
@@ -1149,7 +1152,9 @@ Endpoints or IP-PBX trunks may fail to register due to authentication mismatch, 
           return;
         }
         prologSession.query(goal, {
-          success: () => resolve(true),
+          success: () => {
+            prologSession.answer(() => resolve(true));
+          },
           error: err => reject(new Error(err || "Prolog query failed."))
         });
       });
